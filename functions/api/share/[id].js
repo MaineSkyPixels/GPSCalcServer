@@ -17,9 +17,36 @@
  *   410 - Calculation expired
  */
 
-export async function onRequestGet(context) {
-    const { request, env, params } = context;
-    
+export default {
+    async fetch(request, env, ctx) {
+        // Handle CORS preflight
+        if (request.method === 'OPTIONS') {
+            return new Response(null, {
+                status: 200,
+                headers: {
+                    'Access-Control-Allow-Origin': '*',
+                    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+                    'Access-Control-Allow-Headers': 'Content-Type',
+                    'Access-Control-Max-Age': '86400',
+                }
+            });
+        }
+
+        // Only handle GET requests
+        if (request.method !== 'GET') {
+            return new Response('Method not allowed', { status: 405 });
+        }
+
+        // Extract share ID from URL
+        const url = new URL(request.url);
+        const pathParts = url.pathname.split('/');
+        const shareId = pathParts[pathParts.length - 1];
+
+        return handleGet(shareId, env);
+    }
+};
+
+async function handleGet(shareId, env) {
     // CORS headers
     const corsHeaders = {
         'Access-Control-Allow-Origin': '*',
@@ -28,19 +55,9 @@ export async function onRequestGet(context) {
         'Access-Control-Max-Age': '86400',
     };
 
-    // Handle preflight request
-    if (request.method === 'OPTIONS') {
-        return new Response(null, { 
-            status: 200, 
-            headers: corsHeaders 
-        });
-    }
-
     try {
-        const { id } = params;
-        
         // Validate share ID format
-        if (!id || !isValidShareId(id)) {
+        if (!shareId || !isValidShareId(shareId)) {
             return new Response(JSON.stringify({
                 error: 'Invalid share ID format',
                 message: 'Share ID must be in format YYYY-NNNN-XXXX'
@@ -56,7 +73,7 @@ export async function onRequestGet(context) {
         // Query database for the calculation
         const result = await env.DB.prepare(
             'SELECT * FROM calculations WHERE share_id = ?'
-        ).bind(id).first();
+        ).bind(shareId).first();
 
         if (!result) {
             return new Response(JSON.stringify({
@@ -77,7 +94,7 @@ export async function onRequestGet(context) {
             // Optionally delete expired calculation
             await env.DB.prepare(
                 'DELETE FROM calculations WHERE share_id = ?'
-            ).bind(id).run();
+            ).bind(shareId).run();
 
             return new Response(JSON.stringify({
                 error: 'Calculation expired',

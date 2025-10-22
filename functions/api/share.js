@@ -14,9 +14,31 @@
  * }
  */
 
-export async function onRequestPost(context) {
-    const { request, env } = context;
-    
+export default {
+    async fetch(request, env, ctx) {
+        // Handle CORS preflight
+        if (request.method === 'OPTIONS') {
+            return new Response(null, {
+                status: 200,
+                headers: {
+                    'Access-Control-Allow-Origin': '*',
+                    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+                    'Access-Control-Allow-Headers': 'Content-Type',
+                    'Access-Control-Max-Age': '86400',
+                }
+            });
+        }
+
+        // Only handle POST requests
+        if (request.method !== 'POST') {
+            return new Response('Method not allowed', { status: 405 });
+        }
+
+        return handlePost(request, env);
+    }
+};
+
+async function handlePost(request, env) {
     // CORS headers
     const corsHeaders = {
         'Access-Control-Allow-Origin': '*',
@@ -24,14 +46,6 @@ export async function onRequestPost(context) {
         'Access-Control-Allow-Headers': 'Content-Type',
         'Access-Control-Max-Age': '86400',
     };
-
-    // Handle preflight request
-    if (request.method === 'OPTIONS') {
-        return new Response(null, { 
-            status: 200, 
-            headers: corsHeaders 
-        });
-    }
 
     try {
         // Parse request body

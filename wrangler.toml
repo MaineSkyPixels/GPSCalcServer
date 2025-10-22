@@ -2,7 +2,6 @@
 # This file configures the deployment of the GPS Calculator backend API
 
 name = "gps-calc-server"
-main = "functions/api/share.js"
 compatibility_date = "2024-01-01"
 compatibility_flags = ["nodejs_compat"]
 
@@ -10,16 +9,16 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "gps-calculations"
-database_id = "YOUR_DATABASE_ID_HERE"
+database_id = "63c7b294-ec95-4577-90db-a06b3d344687"
 
-# Environment-specific configurations
-[env.production]
-name = "gps-calc-server"
-routes = ["api.gpscalc.example.com/*"]
+# Environment-specific configurations (optional)
+# [env.production]
+# name = "gps-calc-server"
+# routes = ["api.gpscalc.example.com/*"]
 
-[env.staging]
-name = "gps-calc-server-staging"
-routes = ["staging-api.gpscalc.example.com/*"]
+# [env.staging]
+# name = "gps-calc-server-staging"
+# routes = ["staging-api.gpscalc.example.com/*"]
 
 # Cron triggers for cleanup (optional)
 # Uncomment to enable automatic cleanup of expired calculations
@@ -41,3 +40,4 @@ local_protocol = "http"
 # binding = "CACHE"
 # id = "your-kv-namespace-id"
 # preview_id = "your-preview-kv-namespace-id"
+
