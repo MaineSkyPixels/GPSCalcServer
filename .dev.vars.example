@@ -1,0 +1,19 @@
+# Development Environment Variables
+# Copy this file to .dev.vars and fill in your values
+# .dev.vars is automatically ignored by git for security
+
+# D1 Database ID (get this from setup.ps1 or wrangler d1 list)
+# DATABASE_ID=your-d1-database-id-here
+
+# Optional: Custom domain for development
+# DEV_DOMAIN=localhost:8787
+
+# Optional: CORS origins (comma-separated)
+# CORS_ORIGINS=https://your-frontend-domain.com,https://localhost:3000
+
+# Optional: API rate limiting
+# RATE_LIMIT_REQUESTS=100
+# RATE_LIMIT_WINDOW=3600
+
+# Optional: Logging level
+# LOG_LEVEL=info

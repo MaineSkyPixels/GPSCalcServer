@@ -1,0 +1,43 @@
+# Cloudflare Workers Configuration for GPS Calculator Server
+# This file configures the deployment of the GPS Calculator backend API
+
+name = "gps-calc-server"
+main = "functions/api/share.js"
+compatibility_date = "2024-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# D1 Database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "gps-calculations"
+database_id = "YOUR_DATABASE_ID_HERE"
+
+# Environment-specific configurations
+[env.production]
+name = "gps-calc-server"
+routes = ["api.gpscalc.example.com/*"]
+
+[env.staging]
+name = "gps-calc-server-staging"
+routes = ["staging-api.gpscalc.example.com/*"]
+
+# Cron triggers for cleanup (optional)
+# Uncomment to enable automatic cleanup of expired calculations
+# [[triggers]]
+# crons = ["0 2 * * *"]  # Run daily at 2 AM UTC
+
+# Build configuration
+[build]
+command = ""
+
+# Development configuration
+[dev]
+ip = "0.0.0.0"
+port = 8787
+local_protocol = "http"
+
+# KV namespace for additional storage (if needed in future)
+# [[kv_namespaces]]
+# binding = "CACHE"
+# id = "your-kv-namespace-id"
+# preview_id = "your-preview-kv-namespace-id"

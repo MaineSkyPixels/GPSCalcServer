@@ -1,0 +1,46 @@
+{
+  "name": "gps-calc-server",
+  "version": "1.0.0",
+  "description": "Cloudflare Workers backend for GPS Calculator sharing and storage",
+  "main": "functions/api/share.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production",
+    "db:create": "wrangler d1 create gps-calculations",
+    "db:execute": "wrangler d1 execute gps-calculations --file=schema.sql",
+    "db:list": "wrangler d1 list",
+    "db:info": "wrangler d1 info gps-calculations",
+    "db:backup": "wrangler d1 export gps-calculations --output=backup.sql",
+    "setup": "powershell -ExecutionPolicy Bypass -File setup.ps1",
+    "cleanup": "wrangler d1 execute gps-calculations --command=\"DELETE FROM calculations WHERE expires_at <= (strftime('%s', 'now') * 1000)\"",
+    "logs": "wrangler tail",
+    "test": "echo \"No tests configured yet\" && exit 0"
+  },
+  "keywords": [
+    "gps",
+    "calculator",
+    "cloudflare",
+    "workers",
+    "d1",
+    "surveying",
+    "coordinates"
+  ],
+  "author": "MaineSkyPixels",
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MaineSkyPixels/GPSCalcServer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MaineSkyPixels/GPSCalcServer/issues"
+  },
+  "homepage": "https://github.com/MaineSkyPixels/GPSCalcServer#readme"
+}
