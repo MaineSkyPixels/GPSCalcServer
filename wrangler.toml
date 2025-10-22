@@ -2,6 +2,7 @@
 # This file configures the deployment of the GPS Calculator backend API
 
 name = "gps-calc-server"
+main = "src/index.js"
 compatibility_date = "2024-01-01"
 compatibility_flags = ["nodejs_compat"]
 
