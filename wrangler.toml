@@ -1,30 +1,72 @@
 # Cloudflare Workers Configuration for GPS Calculator Server
 # This file configures the deployment of the GPS Calculator backend API
+# 
+# ⚠️  SECURITY: Never commit sensitive information like database IDs
+# Use environment variables (.dev.vars) instead - see SECURITY.md
 
 name = "gps-calc-server"
 main = "src/index.js"
 compatibility_date = "2024-01-01"
 compatibility_flags = ["nodejs_compat"]
 
-# D1 Database binding
-[[d1_databases]]
-binding = "DB"
-database_name = "gps-calculations"
-database_id = "63c7b294-ec95-4577-90db-a06b3d344687"
+# ⚠️  SECURITY: Database ID should be in .dev.vars, not here
+# Get your database ID from: wrangler d1 list
+# Then add to .dev.vars: DATABASE_ID=your-id-here
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "gps-calculations"
+# database_id = "${DATABASE_ID}"  # Reference env var or use .dev.vars
 
-# Environment-specific configurations (optional)
+# Note: Development uses .dev.vars automatically
+# Production should use Cloudflare secrets or wrangler secret
+
+# ============================================================================
+# RATE LIMITING - KV Namespace Configuration
+# ============================================================================
+# 
+# Rate limiting configuration (niche website - 50 requests/hour for saves):
+# - POST /api/share: 50 requests/hour (save calculations)
+# - GET /api/share/*: 100 requests/hour (retrieve calculations - stateless)
+# - POST /api/cleanup: 10 requests/hour (cleanup operations)
+#
+# To enable rate limiting:
+# 1. Create KV namespace: wrangler kv:namespace create "gps-rate-limit"
+# 2. Get the namespace ID from the output
+# 3. Add to .dev.vars: RATE_LIMIT_KV_ID=your-namespace-id
+# 4. Uncomment the binding below
+#
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT_KV"
+# id = "your-kv-namespace-id"
+# preview_id = "your-preview-kv-namespace-id"
+
+# Environment-specific configurations
+# Uncomment and configure for your deployment
+
 # [env.production]
-# name = "gps-calc-server"
-# routes = ["api.gpscalc.example.com/*"]
+# name = "gps-calc-server-prod"
+# routes = [
+#   { pattern = "https://api.yourdomain.com/*", zone_name = "yourdomain.com" }
+# ]
+# 
+# Production rate limiting is enabled by default
+# KV namespace should be created and configured before deployment
 
 # [env.staging]
 # name = "gps-calc-server-staging"
-# routes = ["staging-api.gpscalc.example.com/*"]
+# routes = [
+#   { pattern = "https://staging-api.yourdomain.com/*", zone_name = "yourdomain.com" }
+# ]
+
+# ============================================================================
+# SECURITY CONFIGURATION
+# ============================================================================
 
 # Cron triggers for cleanup (optional)
 # Uncomment to enable automatic cleanup of expired calculations
-# [[triggers]]
-# crons = ["0 2 * * *"]  # Run daily at 2 AM UTC
+# Runs daily at 2 AM UTC
+# [[triggers.crons]]
+# crons = ["0 2 * * *"]
 
 # Build configuration
 [build]
@@ -36,9 +78,44 @@ ip = "0.0.0.0"
 port = 8787
 local_protocol = "http"
 
-# KV namespace for additional storage (if needed in future)
-# [[kv_namespaces]]
-# binding = "CACHE"
-# id = "your-kv-namespace-id"
-# preview_id = "your-preview-kv-namespace-id"
+# ============================================================================
+# OPTIONAL: Advanced Configuration
+# ============================================================================
+
+# Analytics Engine (for monitoring)
+# [[analytics_engine_datasets]]
+# binding = "ANALYTICS"
+
+# ============================================================================
+# DEPLOYMENT SECURITY CHECKLIST
+# ============================================================================
+# Before deploying to production:
+# 
+# 1. ✅ Set up .dev.vars with DATABASE_ID
+#    $ cp .dev.vars.example .dev.vars
+#    $ echo "DATABASE_ID=your-id" >> .dev.vars
+#
+# 2. ✅ Configure CORS_ORIGINS for your domain
+#    $ echo "CORS_ORIGINS=https://yourdomain.com" >> .dev.vars
+#
+# 3. ✅ Create and configure rate limiting KV
+#    $ wrangler kv:namespace create "gps-rate-limit"
+#    $ echo "RATE_LIMIT_KV_ID=<namespace-id>" >> .dev.vars
+#
+# 4. ✅ Test locally
+#    $ wrangler dev
+#
+# 5. ✅ Deploy to staging first
+#    $ wrangler deploy --env staging
+#
+# 6. ✅ Verify staging works
+#    $ curl https://staging-api.yourdomain.com/
+#
+# 7. ✅ Deploy to production
+#    $ wrangler deploy --env production
+#
+# 8. ✅ Verify production monitoring
+#    $ wrangler tail
+#
+# For more details, see SECURITY.md
 

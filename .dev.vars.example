@@ -3,17 +3,46 @@
 # .dev.vars is automatically ignored by git for security
 
 # D1 Database ID (get this from setup.ps1 or wrangler d1 list)
-# DATABASE_ID=your-d1-database-id-here
+# REQUIRED: Replace with your actual database ID
+DATABASE_ID=your-d1-database-id-here
+
+# CORS Configuration
+# Comma-separated list of allowed origins, or '*' for public API
+# SECURITY: In production, restrict to specific domains only
+# Example: https://yourdomain.com,https://www.yourdomain.com
+CORS_ORIGINS=*
+
+# Rate Limiting Configuration
+# Cloudflare KV namespace for storing rate limit data
+# To create: wrangler kv:namespace create "gps-rate-limit"
+# Then paste the namespace ID here
+# RATE_LIMIT_KV_ID=your-kv-namespace-id-here
+# 
+# Rate limits (niche website):
+# - POST /api/share: 50 requests/hour
+# - GET /api/share/*: 100 requests/hour  
+# - POST /api/cleanup: 10 requests/hour
 
 # Optional: Custom domain for development
 # DEV_DOMAIN=localhost:8787
 
-# Optional: CORS origins (comma-separated)
-# CORS_ORIGINS=https://your-frontend-domain.com,https://localhost:3000
-
-# Optional: API rate limiting
-# RATE_LIMIT_REQUESTS=100
+# Optional: API rate limiting configuration
+# These are recommendations - actual rate limiting is handled by Cloudflare and KV
+# RATE_LIMIT_REQUESTS=50
 # RATE_LIMIT_WINDOW=3600
 
-# Optional: Logging level
+# Optional: Logging level (debug, info, warn, error)
 # LOG_LEVEL=info
+
+# API Request Size Limits (in bytes)
+# These match the hardcoded limits but can be overridden
+# MAX_REQUEST_SIZE=10485760
+# MAX_DATA_SIZE=5242880
+
+# Cleanup Configuration
+# How often to automatically clean expired calculations (in hours)
+# CLEANUP_INTERVAL=24
+
+# Security Headers
+# Enable or disable security headers
+# ENABLE_SECURITY_HEADERS=true
